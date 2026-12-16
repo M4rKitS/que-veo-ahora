@@ -56,6 +56,8 @@ them. No black boxes: the website shows live how it reached each decision.
 - 🔎 **Forgiving search**: case, accents, hyphens and spaces don't matter ("spiderman" finds
   "Spider-Man"), and it understands original or English titles ("Money Heist" finds
   «La casa de papel»).
+- 🔖 **My list**: save the recommendations you like and find them when you come back, with the
+  services they're on that day. No sign-up: it stays in your browser.
 - 🌙 **"Tonight"**: drag a slider to the free time you have and it tells you how many films on your
   services you can watch in full, with the five most popular fanned out.
 - 🔗 **Shareable links**: `https://queveoahora.pages.dev/?t=Breaking Bad` opens that title's

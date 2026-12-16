@@ -52,6 +52,8 @@ gente para ordenarlos. Sin cajas negras: la web enseña en directo cómo ha deci
 - 🔎 **Buscador tolerante**: no importan mayúsculas, acentos, guiones ni espacios («spiderman»
   encuentra «Spider-Man»), y entiende el título original o el inglés («Money Heist» encuentra
   «La casa de papel»).
+- 🔖 **Mi lista**: guardas las recomendaciones que te interesan y las encuentras al volver, con
+  las plataformas donde están ese día. Sin registro: se queda en tu navegador.
 - 🌙 **«Esta noche»**: mueves una barra con el tiempo libre que tienes y te dice cuántas películas
   de tus plataformas te da tiempo a ver, con las cinco más populares en abanico.
 - 🔗 **Enlaces para compartir**: `https://queveoahora.pages.dev/?t=Breaking Bad` abre directamente
