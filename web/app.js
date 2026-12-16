@@ -20,6 +20,8 @@ const IMG = "https://image.tmdb.org/t/p/";
 const POR_BLOQUE = 50;
 // Las plataformas que se desmarcan, en localStorage: así una plataforma nueva sale marcada.
 const GUARDADAS = `plataformas-quitadas-${INGLES ? "us" : "es"}`;
+// «Mi lista», también en localStorage y una por país: los títulos y las plataformas cambian.
+const MI_LISTA = `mi-lista-${INGLES ? "us" : "es"}`;
 const MAX_SUGERENCIAS = 8;
 // Título con el que arranca la sección de recomendaciones si no llega ninguno en el enlace.
 // El buscador no lo muestra escrito: solo lo sugiere en el placeholder.
@@ -67,6 +69,13 @@ const TEXTOS = {
     abanico: (n, t) => `Las ${n} películas más populares que puedes ver en ${t}.`,
     pulsaUna: "Pulsa una y te recomendamos otras parecidas.",
     verRecomendaciones: (nombre, min) => `${nombre}, ${min} minutos. Ver recomendaciones`,
+    guardar: "Guardar en mi lista", quitar: "Quitar de mi lista",
+    guardarTitulo: (nombre) => `Guardar ${nombre} en mi lista`,
+    quitarTitulo: (nombre) => `Quitar ${nombre} de mi lista`,
+    listaLlena: (n) => `${n === 1 ? "Tienes 1 título guardado" : `Tienes ${numero(n)} títulos guardados`}. La lista se queda en este navegador, sin registrarte.`,
+    quitado: (nombre) => `Has quitado «${nombre}». `,
+    deshacer: "Deshacer",
+    yaNoEsta: "Ya no está en las plataformas",
     actualizado: (fecha, total) => `Catálogo actualizado el ${fecha}: ${total} títulos.`,
   },
   en: {
@@ -109,6 +118,13 @@ const TEXTOS = {
     abanico: (n, t) => `The ${n} most popular movies you can watch in ${t}.`,
     pulsaUna: "Tap one and we'll recommend similar ones.",
     verRecomendaciones: (nombre, min) => `${nombre}, ${min} minutes. See recommendations`,
+    guardar: "Save to my list", quitar: "Remove from my list",
+    guardarTitulo: (nombre) => `Save ${nombre} to my list`,
+    quitarTitulo: (nombre) => `Remove ${nombre} from my list`,
+    listaLlena: (n) => `You have ${numero(n)} saved ${n === 1 ? "title" : "titles"}. The list stays in this browser, no sign-up needed.`,
+    quitado: (nombre) => `You removed “${nombre}”. `,
+    deshacer: "Undo",
+    yaNoEsta: "No longer on any service",
     actualizado: (fecha, total) => `Catalog updated on ${fecha}: ${total} titles.`,
   },
 };
@@ -130,6 +146,8 @@ const estado = {
   completo: Promise.resolve(), // se cumple cuando llega catalogo-2.json, el resto del catálogo
   pelis: [], // índices de las películas con duración, de más a menos votadas
   plataformas: [], // [clave, nombre] de cada plataforma del país, en el orden de los bits
+  guardadas: [], // «Mi lista»: { n: nombre, a: año, t: tipo, c: cartel }, lo último guardado primero
+  entero: false, // true cuando ya ha llegado todo el catálogo
   mascara: 0, // las plataformas elegidas, un bit por plataforma
 };
 
@@ -202,9 +220,134 @@ function prepararPlataformas(lista) {
       try { localStorage.setItem(GUARDADAS, JSON.stringify(fuera)); } catch { /* da igual */ }
       if (estado.actual !== null) pintar();
       contarPeliculas();
+      pintarLista();
     },
   })));
 }
+
+/* ---------- Mi lista ---------- */
+
+/*
+ * De cada título se guarda el nombre, el año, el tipo y el cartel, no su posición: las
+ * posiciones cambian en cada actualización del catálogo. Así la lista también se ve aunque
+ * un título deje de estar en las plataformas.
+ */
+const claveDe = ({ n, a, t }) => `${t}|${n}|${a}`;
+function fichaGuardada(i) { const [n, , a, t, c] = estado.catalogo[i]; return { n, a, t, c }; }
+function estaGuardada(clave) { return estado.guardadas.some((g) => claveDe(g) === clave); }
+
+function leerLista() {
+  try {
+    const leidas = JSON.parse(localStorage.getItem(MI_LISTA));
+    estado.guardadas = Array.isArray(leidas) ? leidas.filter((g) => g && typeof g.n === "string" && TIPO[g.t]) : [];
+  } catch { /* sin localStorage, la lista dura lo que dure la visita */ }
+}
+
+function cambiarLista(guardadas) {
+  estado.guardadas = guardadas;
+  try { localStorage.setItem(MI_LISTA, JSON.stringify(guardadas)); } catch { /* da igual */ }
+  $("#lista-aviso").replaceChildren();
+  pintarLista();
+}
+
+/** Guarda el título o, si ya estaba, lo quita. */
+function alternarGuardada(g) {
+  const clave = claveDe(g);
+  cambiarLista(estaGuardada(clave) ? estado.guardadas.filter((x) => claveDe(x) !== clave) : [g, ...estado.guardadas]);
+}
+
+/** Quita un título desde la propia lista, con la opción de deshacerlo. */
+function quitarDeLaLista(g) {
+  const antes = estado.guardadas;
+  cambiarLista(antes.filter((x) => claveDe(x) !== claveDe(g)));
+  const deshacer = crear("button", {
+    type: "button", class: "lista-deshacer", texto: T.deshacer,
+    onclick: () => { cambiarLista(antes); enfocarLista(); },
+  });
+  $("#lista-aviso").replaceChildren(T.quitado(g.n), deshacer);
+  deshacer.focus({ preventScroll: true }); // el botón pulsado ya no existe
+}
+function enfocarLista() {
+  const titular = $("#titulo-lista");
+  titular.setAttribute("tabindex", "-1");
+  titular.focus({ preventScroll: true });
+}
+
+function iconoMarcador() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<path d="M6.5 4h11v16.5L12 16l-5.5 4.5z"/>';
+  return svg;
+}
+
+/** Pone el botón según esté o no guardado su título. */
+function ponerBotonGuardar(boton) {
+  const si = estaGuardada(boton.dataset.guardar);
+  boton.classList.toggle("guardada", si);
+  const texto = boton.querySelector("span");
+  if (texto) texto.textContent = si ? T.quitar : T.guardar;
+  else boton.setAttribute("aria-label", (si ? T.quitarTitulo : T.guardarTitulo)(boton.dataset.nombre));
+}
+
+/** Botón para guardar el título g: redondo sobre un cartel o, con `conTexto`, como los demás botones. */
+function botonGuardar(g, { conTexto = false, alPulsar = alternarGuardada } = {}) {
+  const boton = crear("button", {
+    type: "button", class: conTexto ? "boton boton-fantasma guardar" : "guardar guardar-redondo",
+    "data-guardar": claveDe(g), "data-nombre": g.n,
+    onclick: (e) => { e.stopPropagation(); alPulsar(g); },
+  }, iconoMarcador(), conTexto ? crear("span") : null);
+  ponerBotonGuardar(boton);
+  return boton;
+}
+
+/** Posición actual en el catálogo de cada título guardado (por su clave). */
+function localizarGuardadas() {
+  const nombres = new Set(estado.guardadas.map((g) => g.n));
+  const sitio = new Map();
+  if (nombres.size) estado.catalogo.forEach(([n], i) => { if (nombres.has(n)) sitio.set(claveDe(fichaGuardada(i)), i); });
+  return sitio;
+}
+
+async function abrirGuardada(g) {
+  let i = localizarGuardadas().get(claveDe(g));
+  if (i === undefined) { await estado.completo; i = localizarGuardadas().get(claveDe(g)); }
+  if (i !== undefined) abrirFicha(i);
+}
+
+function pintarLista() {
+  const n = estado.guardadas.length;
+  const cuenta = $("#lista-cuenta");
+  cuenta.hidden = !n;
+  cuenta.textContent = numero(n);
+  $(".barra-lista").setAttribute("aria-label", n ? `${$("#titulo-lista").textContent} (${numero(n)})` : $("#titulo-lista").textContent);
+
+  const intro = $("#lista-intro");
+  intro.dataset.vacia ??= intro.textContent;
+  intro.textContent = n ? T.listaLlena(n) : intro.dataset.vacia;
+
+  const sitio = localizarGuardadas();
+  const caja = $("#guardadas");
+  caja.hidden = !n;
+  caja.replaceChildren(...estado.guardadas.map((g) => {
+    const i = sitio.get(claveDe(g));
+    const perdida = i === undefined && estado.entero;
+    const cartel = i === undefined ? g.c : estado.catalogo[i][4];
+    const marco = crear("div", { class: "cartel-marco" },
+      cartel ? imagen(cartel, "w342", "") : crear("div", { class: "sin-cartel-grande", texto: g.n }));
+    relieve(marco);
+    return crear("li", { class: perdida ? "cartel perdida" : "cartel" },
+      marco,
+      crear("h3", { class: "cartel-titulo" }, perdida ? g.n : crear("button", { type: "button", texto: g.n, onclick: () => abrirGuardada(g) })),
+      crear("p", { class: "meta", texto: [TIPO[g.t], g.a, i === undefined ? null : nota(i)].filter(Boolean).join(" · ") }),
+      perdida ? crear("p", { class: "meta", texto: T.yaNoEsta }) : (i === undefined ? null : etiquetasPlataformas(i, "donde donde-pequena")),
+      botonGuardar(g, { alPulsar: quitarDeLaLista }));
+  }));
+  $$("[data-guardar]").forEach(ponerBotonGuardar);
+}
+
+// Si la lista cambia en otra pestaña, aquí también.
+addEventListener("storage", (e) => { if (e.key === MI_LISTA) { estado.guardadas = []; leerLista(); pintarLista(); } });
 
 /** Icono de dos personas: la comunidad de TMDb también lo recomienda. */
 function iconoPublico() {
@@ -646,6 +789,7 @@ function destacada(j, [afinidad, motivos, publico], ficha) {
       ficha?.d ? crear("p", { class: "destacada-sinopsis", texto: recortar(ficha.d, 240) }) : null,
       crear("div", { class: "destacada-acciones" },
         crear("button", { type: "button", class: "boton", texto: T.partirDeEsta, onclick: (e) => { e.stopPropagation(); elegir(j); } }),
+        botonGuardar(fichaGuardada(j), { conTexto: true }),
         crear("button", { type: "button", class: "boton boton-fantasma", texto: T.verFicha, onclick: (e) => { e.stopPropagation(); abrir(); } }))));
 }
 
@@ -666,7 +810,8 @@ function carteles(ids, recomendados) {
       marco,
       crear("h3", { class: "cartel-titulo" }, crear("button", { type: "button", texto: nombre, onclick: abrir })),
       crear("p", { class: "meta", texto: [meta(j), nota(j)].filter(Boolean).join(" · ") }),
-      etiquetasPlataformas(j, "donde donde-pequena"));
+      etiquetasPlataformas(j, "donde donde-pequena"),
+      botonGuardar(fichaGuardada(j)));
   }));
 }
 
@@ -776,6 +921,9 @@ async function abrirFicha(j, motivos = [], publico = 0) {
   tmdb.hidden = !ficha.tmdb;
   $("#ficha-partir").textContent = tipo === "s" ? T.partirSerie : T.partirPelicula;
   $("#ficha-partir").onclick = () => { dialogo.close(); elegir(j); };
+  const guardar = botonGuardar(fichaGuardada(j), { conTexto: true });
+  guardar.id = "ficha-guardar";
+  $("#ficha-guardar").replaceWith(guardar);
   dialogo.showModal();
   dialogo.scrollTop = 0;
 }
@@ -887,6 +1035,8 @@ async function cargarResto() {
     anadirTitulos(resto.titulos.slice(k, k + TROZO));
   }
   contarPeliculas();
+  estado.entero = true;
+  pintarLista();
   // Si alguien está escribiendo, sus sugerencias ya pueden incluir los títulos nuevos.
   if (document.activeElement === entrada && entrada.value.trim() && estado.activa < 0) mostrarSugerencias();
 }
@@ -915,6 +1065,7 @@ async function iniciar() {
   }
   estado.version = datos.version ?? datos.actualizado;
   prepararPlataformas(datos.plataformas ?? []);
+  leerLista();
   anadirTitulos(datos.titulos);
 
   const total = datos.total ?? {
@@ -929,9 +1080,11 @@ async function iniciar() {
   construirPared();
   prepararEjemplos();
   contarPeliculas();
+  estado.entero = !(datos.total && datos.total.titulos > estado.catalogo.length);
+  pintarLista();
 
   // El resto del catálogo, cuando la portada ya está en pie.
-  estado.completo = datos.total && datos.total.titulos > estado.catalogo.length ? cargarResto() : Promise.resolve();
+  estado.completo = estado.entero ? Promise.resolve() : cargarResto();
 
   const pedido = new URLSearchParams(location.search).get("t");
   let inicial = exacto(pedido || INICIAL);

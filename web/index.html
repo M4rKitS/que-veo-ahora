@@ -32,8 +32,9 @@
   <header class="barra">
     <nav aria-label="Secciones">
       <a href="#mira">Recomendaciones</a>
-      <a href="#como">Cómo decide</a>
+      <a href="#como" class="prescindible">Cómo decide</a>
       <a href="#noche">Esta noche</a>
+      <a href="#mi-lista" class="barra-lista" aria-label="Mi lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16l-5.5 4.5z"/></svg><span class="barra-lista-texto">Mi lista</span><span class="barra-lista-cuenta" id="lista-cuenta" hidden></span></a>
     </nav>
     <div class="idiomas" role="group" aria-label="Idioma">
       <a href="/" lang="es" hreflang="es" aria-current="page" aria-label="Español: plataformas de España"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg><span class="codigo">ES</span></a>
@@ -95,6 +96,16 @@
           <div class="plataformas-lista" id="plataformas"></div>
         </div>
         <div id="resultados" class="resultados"></div>
+      </div>
+    </section>
+
+    <!-- Lo que se guarda para ver otro día (solo en este navegador) -->
+    <section id="mi-lista" class="mi-lista" aria-labelledby="titulo-lista">
+      <div class="contenedor">
+        <h2 id="titulo-lista" class="h2">Mi lista</h2>
+        <p class="lista-intro" id="lista-intro">Todavía no has guardado nada. Pulsa el marcador de cualquier recomendación y la encontrarás aquí la próxima vez que entres.</p>
+        <p class="lista-aviso" id="lista-aviso" role="status"></p>
+        <ul class="carteles guardadas" id="guardadas" hidden></ul>
       </div>
     </section>
 
@@ -245,6 +256,7 @@
         <dl id="ficha-datos" class="ficha-datos"></dl>
         <div class="ficha-acciones">
           <button type="button" class="boton" id="ficha-partir">Recomiéndame a partir de este</button>
+          <button type="button" id="ficha-guardar" hidden></button>
           <a id="ficha-tmdb" class="enlace" href="#" rel="noopener" target="_blank">Ficha completa en TMDB</a>
         </div>
       </div>

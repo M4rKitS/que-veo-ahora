@@ -32,8 +32,9 @@
   <header class="barra">
     <nav aria-label="Sections">
       <a href="#mira">Recommendations</a>
-      <a href="#como">How it decides</a>
+      <a href="#como" class="prescindible">How it decides</a>
       <a href="#noche">Tonight</a>
+      <a href="#mi-lista" class="barra-lista" aria-label="My list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16l-5.5 4.5z"/></svg><span class="barra-lista-texto">My list</span><span class="barra-lista-cuenta" id="lista-cuenta" hidden></span></a>
     </nav>
     <div class="idiomas" role="group" aria-label="Language">
       <a href="/" lang="es" hreflang="es" aria-label="Español: Spanish streaming services"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg><span class="codigo">ES</span></a>
@@ -96,6 +97,16 @@
           <div class="plataformas-lista" id="plataformas"></div>
         </div>
         <div id="resultados" class="resultados"></div>
+      </div>
+    </section>
+
+    <!-- What you save to watch another day (only in this browser) -->
+    <section id="mi-lista" class="mi-lista" aria-labelledby="titulo-lista">
+      <div class="contenedor">
+        <h2 id="titulo-lista" class="h2">My list</h2>
+        <p class="lista-intro" id="lista-intro">You haven't saved anything yet. Tap the bookmark on any recommendation and you'll find it here next time you visit.</p>
+        <p class="lista-aviso" id="lista-aviso" role="status"></p>
+        <ul class="carteles guardadas" id="guardadas" hidden></ul>
       </div>
     </section>
 
@@ -246,6 +257,7 @@
         <dl id="ficha-datos" class="ficha-datos"></dl>
         <div class="ficha-acciones">
           <button type="button" class="boton" id="ficha-partir">Recommend from this one</button>
+          <button type="button" id="ficha-guardar" hidden></button>
           <a id="ficha-tmdb" class="enlace" href="#" rel="noopener" target="_blank">Full details on TMDB</a>
         </div>
       </div>
