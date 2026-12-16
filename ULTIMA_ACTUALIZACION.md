@@ -1,4 +1,4 @@
-Última actualización del catálogo: 2026-12-07.
+Última actualización del catálogo: 2026-12-16.
 
-- España: 44914 títulos (Netflix 9596, Prime Video 21009, Disney+ 3381, HBO Max 1904, Movistar Plus+ 7725, Filmin 10089, SkyShowtime 962, Apple TV 10686, MGM+ 279, Rakuten TV 8672).
-- USA: 111603 títulos (Netflix 8198, Prime Video 88530, Disney+ 3490, HBO Max 3541, Hulu 2980, Paramount+ 1986, Peacock 2010, Apple TV 54116, MGM+ 2518, Google Play 50985, Fandango at Home 48685, YouTube 45192).
+- España: 45082 títulos (Netflix 9650, Prime Video 21094, Disney+ 3389, HBO Max 1908, Movistar Plus+ 7792, Filmin 10170, SkyShowtime 982, Apple TV 10700, MGM+ 277, Rakuten TV 8687).
+- USA: 111850 títulos (Netflix 8236, Prime Video 88725, Disney+ 3503, HBO Max 3559, Hulu 3013, Paramount+ 1760, Peacock 2046, Apple TV 54163, MGM+ 2527, Google Play 51021, Fandango at Home 48705, YouTube 45220).
