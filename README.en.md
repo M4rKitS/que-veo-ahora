@@ -218,8 +218,8 @@ brew install python@3.13 python-tk@3.13
 ```
 
 ```bash
-git clone https://github.com/M4rKitS/recomendador-netflix.git
-cd recomendador-netflix
+git clone https://github.com/M4rKitS/que-veo-ahora.git
+cd que-veo-ahora
 python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
